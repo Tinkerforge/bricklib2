@@ -180,6 +180,22 @@ void meter_iskra_handle_register_set_read_done(void) {
 // interleaved with the full cycle, so the OVE R37 grid-support checks get fresh
 // values fast enough (see meter_iskra_fast_tick()).
 void meter_iskra_tick(void) {
+	// Fast reads and display operations keep meter.state at zero while owning
+	// the shared Modbus request. Finish the owner before scheduling new work.
+#if METER_ISKRA_FAST_READ_ENABLED
+	if(meter_iskra.fast_active) {
+		meter_iskra_fast_tick();
+		return;
+	}
+#endif
+
+#if defined(HAS_HARDWARE_VERSION) && defined(IS_CHARGER)
+	if(iskra_display.state != 0) {
+		iskra_display_modbus_tick();
+		return;
+	}
+#endif
+
 #if defined(HAS_HARDWARE_VERSION) && defined(IS_CHARGER)
 	if(hardware_version.is_v4) {
 		// Initialize Eichrecht before initial meter value reading,
@@ -204,7 +220,7 @@ void meter_iskra_tick(void) {
 
 	// Interleave the high-priority fast read of the R37-critical registers.
 #if METER_ISKRA_FAST_READ_ENABLED
-	if(meter_iskra.fast_active || ((meter.state == 0) && system_timer_is_time_elapsed_ms(meter_iskra.fast_start_time, METER_ISKRA_FAST_INTERVAL_MS))) {
+	if((meter.state == 0) && system_timer_is_time_elapsed_ms(meter_iskra.fast_start_time, METER_ISKRA_FAST_INTERVAL_MS)) {
 		meter_iskra_fast_tick();
 		return;
 	}

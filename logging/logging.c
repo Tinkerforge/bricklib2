@@ -36,6 +36,12 @@ static struct usart_module logging_usart_instance;
 #include "stdio_usb.h"
 #endif
 
+#if LOGGING_LEVEL >= LOGGING_NONE
+// Logging is disabled. Make sure that the log_array_* functions don't reference printf.
+#undef LOGGING_PRINT
+#define LOGGING_PRINT(...)
+#endif
+
 void logging_init(void) {
 #ifdef LOGGING_UARTBB
 	uartbb_init();

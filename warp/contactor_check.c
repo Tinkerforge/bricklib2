@@ -195,14 +195,14 @@ void contactor_check_tick(void) {
 		if(error == 0) {
 			contactor_check.last_error_time = 0;
 		} else {
+			const uint32_t debounce_ms = contactor ? 250 : 500; // contactor pin is active low
 			if(contactor_check.last_error_time == 0) {
 				contactor_check.last_error_time = system_timer_get_ms();
-			} else if((contactor  && system_timer_is_time_elapsed_ms(contactor_check.last_error_time, 250)) || // 250ms debounce if contactor is not active
-		              (!contactor && system_timer_is_time_elapsed_ms(contactor_check.last_error_time, 500))) { // 500ms debounce if contactor is active
+			} else if(system_timer_is_time_elapsed_ms(contactor_check.last_error_time, debounce_ms)) {
 				contactor_check.error |= (error << 1);
 
 				// Make sure we reach here again if the error persists
-				contactor_check.last_error_time = system_timer_get_ms() - 251;
+				contactor_check.last_error_time = system_timer_get_ms() - (debounce_ms + 1);
 			}
 		}
 

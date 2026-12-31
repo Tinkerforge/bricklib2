@@ -1,0 +1,10 @@
+[workspace]
+
+[package]
+name = "virtual_bricklet"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+esp-part = { git = "https://github.com/espressif/esp-emulator", rev = "4e3f2e0" }
